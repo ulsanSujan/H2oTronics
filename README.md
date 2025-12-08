@@ -81,56 +81,116 @@ watersystem/r4/master   → Arduino → Cloud (System health)
 
 <img width="500" height="350" alt="image" src="https://github.com/user-attachments/assets/7499fc6d-a8ff-4278-95a3-e87a92838bb4" /># 
 
-## 🌐 Hosting Roadmap Using GitHub Developer Pack
+Project Hosting and Deployment Report
+This report outlines the strategy for deploying the project environment, including the MQTT Broker and Node-RED dashboard, on a Virtual Private Server (VPS) provisioned using the GitHub Student Developer Pack.
 
-### Step 1: Claim Cloud Credits
+I. Cloud Environment Provisioning
+The cloud resource was claimed and configured using the GitHub Developer Pack credits.
 
-1. Navigate to [GitHub Student Developer Pack](https://education.github.com/pack)
-2. Select a cloud provider:
+Claim Cloud Credits: Navigate to the GitHub Student Developer Pack website.
 
-   * **DigitalOcean**: $200 credit → VPS/Droplet
-   * **Microsoft Azure**: $100 credit → VM hosting
-3. Follow instructions to apply credits and create an account.
+Select Provider: Select the preferred cloud provider (e.g., DigitalOcean or Microsoft Azure) and follow the instructions to apply credits and create the account.
 
-### Step 2: Set Up VPS (DigitalOcean Example)
+II. DigitalOcean Droplet Setup
+A VPS (Droplet) was created to host the system applications.
 
-1. Log in → **Create Droplet**
-2. Choose:
+Droplet Creation: Log into the cloud provider dashboard and create a new Droplet.
 
-   * OS: Ubuntu LTS 22.04
-   * Plan: ≥2GB RAM recommended
-   * Auth: SSH Key
-3. Name Droplet (e.g., `nodered-iot-host`) → Create
+Configuration: Choose Ubuntu LTS (22.04 recommended) as the operating system and select an SSH Key or Password for authentication.
 
-### Step 3: Install Node-RED & Dependencies
+Naming: Name the Droplet (e.g., nodered-iot-host) and finalize the creation.
 
-```bash
+III. System Installation and Broker Setup
+This phase involves connecting to the Droplet and installing the core software: Mosquitto MQTT Broker and Node-RED.
+
+Connect via SSH: Establish a secure connection to the Droplet.
+
+Bash
+
 ssh your_user@your_droplet_ip_address
+System Update: Update the local package index.
+
+Bash
+
+sudo apt update
+Install MQTT Broker: Install the Mosquitto broker and client tools.
+
+Bash
+
+sudo apt install mosquitto mosquitto-clients -y
+Install Node-RED & Dependencies: Run the script to install Node.js, npm, and Node-RED.
+
+Bash
+
 bash <(curl -sL https://raw.githubusercontent.com/node-red/linux-installers/master/deb/update-nodejs-and-nodered)
+Enable and Start Node-RED: Configure Node-RED to start automatically on boot and start the service immediately.
+
+Bash
+
 sudo systemctl enable nodered
 sudo systemctl start nodered
-```
+IV. Node-RED Security and Access Configuration
+The Node-RED dashboard was secured with password authentication, and the server's firewall was configured.
 
-* Node-RED runs on port **1880**
-* Access editor: `http://your_droplet_ip_address:1880`
+Generate Password Hash: Use the Node-RED administrative utility to generate a secure desired pw.
 
-### Step 4: Configure Node-RED Flow
+Node-RED Password Hashing Procedure
+Step 1: Navigate to the Node-RED Directory
+Before running the installation command, ensure your terminal is in the Node-RED user directory (~/.node-red).
 
-* Add **MQTT Input Node**
-* Configure broker:
+Bash
 
-  * Host: HiveMQ Cloud (or your own broker)
-  * Port: 1883 / 8883
-* Set topics to match Arduino publishing topics
-* Build flows for **dashboard controls** and **status display**
+cd ~/.node-red
+Step 2: Install the bcryptjs Module
+The bcryptjs module is required to generate the secure password hash. Run the following command inside the Node-RED directory.
 
-### Step 5: GitHub Integration
+Bash
 
-* Enable **Node-RED Projects**
-* Connect to **private GitHub repo**
-* Commit & push flows for version control
+npm install bcryptjs
+Step 3: Generate the Password Hash
+Execute the following JavaScript command using Node.js.
 
----
+Bash
+
+node -e 'console.log(require("bcryptjs").hashSync("MySecureDashboardPassword123", 8))'
+
+Bash
+
+nano ~/.node-red/settings.js
+Implement Security: Insert the following code block into the configuration file, replacing the placeholders with the chosen username and the generated hash string.
+
+JavaScript
+
+adminAuth: {
+    type: "credentials",
+    users: [
+        {
+            username: "<_username>",
+            hash: "<the_generated_hash_string>",
+            permissions: "*"
+        }
+    ]
+},
+Node-RED Restart: Restart the Node-RED service to load the new security configuration.
+
+Bash
+
+sudo systemctl restart nodered
+Firewall Configuration: Open the firewall ports for Node-RED (1880) and MQTT (1883).
+
+Bash
+
+sudo ufw allow 1880/tcp
+sudo ufw allow 1883/tcp
+sudo ufw enable
+V. Flow Development and Version Control
+The final steps involve deploying and managing the application logic.
+
+Access Node-RED Editor: Access the editor via a web browser using the droplet's IP address. http://your_droplet_ip_address:1880
+
+Configure MQTT Input: Add an MQTT Input Node and configure the broker settings (e.g., Host: localhost, Port: 1883). Set the topics to match the data being published by the Arduino or IoT device.
+
+Build Flows: Create flows for dashboard controls, data processing, and status display.
 
 ## 🔋 Power Setup
 
