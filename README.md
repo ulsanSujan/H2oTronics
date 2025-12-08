@@ -1,9 +1,4 @@
 H2oTronics
-"Arduino Uno R4 project enabling remote control via smartphone. Features Bluetooth/Wi-Fi connectivity, easy setup, and customizable commands for IoT applications, robotics, and smart devices."
-
-Absolutely! I can create a **complete, copy-paste-ready README.md** that starts with **hardware wiring & component connections** and then continues to **hosting steps using GitHub Developer Pack**. Here’s a polished version:
-
----
 
 # 🚰 Smart Water Pump Automation System
 
