@@ -5,8 +5,6 @@ import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
 
-// const serviceAccount = require("/Users/user/coding/h20/backend/serviceKey.json");
-
 const serviceAccount = JSON.parse(process.env.FIREBASE_ADMIN_KEY);
 
 dotenv.config();
