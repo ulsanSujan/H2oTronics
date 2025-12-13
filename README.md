@@ -51,7 +51,8 @@ This project is a fully automated **IoT water pump system** using Arduino UNO R4
 4. Pump operates **only if sensor confirms safe water level**.
 5. Auto-shutdown if WiFi or MQTT disconnects.
 
-IMAGEEE IMAAHH++++++++++++++++=========================================================
+ <img width="500" height="300" alt="iot system image" src="https://github.com/user-attachments/assets/6de80205-4979-425e-a238-cba76066a2b0" />
+
 
 ### System Bug Fixes Implemented
 
